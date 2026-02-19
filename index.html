@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Notes PRO</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: url("https://images.unsplash.com/photo-1508780709619-79562169bc64") no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .dark {
+            background: #121212;
+        }
+
+        .container {
+            width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+            background: #0072ff;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        button:hover {
+            background: #0057c2;
+        }
+
+        .note {
+            background: rgba(0,0,0,0.4);
+            padding: 8px;
+            margin-top: 6px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .note small {
+            display: block;
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .actions {
+            margin-top: 5px;
+        }
+
+        .actions span {
+            margin-right: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .toggle {
+            background: #ff9800;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Smart Notes PRO</h2>
+
+    <input type="text" id="noteInput" placeholder="Write your note...">
+    <button onclick="addNote()">Add Note</button>
+
+    <input type="text" id="searchInput" placeholder="Search note..." onkeyup="loadNotes()">
+
+    <button class="toggle" onclick="toggleMode()">Toggle Dark Mode</button>
+
+    <div id="notesContainer"></div>
+</div>
+
+<script>
+
+function getTime() {
+    return new Date().toLocaleString();
+}
+
+function loadNotes() {
+    const searchText = document.getElementById("searchInput").value.toLowerCase();
+    const notes = JSON.parse(localStorage.getItem("notes")) || [];
+    const container = document.getElementById("notesContainer");
+    container.innerHTML = "";
+
+    notes.forEach((note, index) => {
+        if (note.text.toLowerCase().includes(searchText)) {
+            const div = document.createElement("div");
+            div.className = "note";
+            div.innerHTML = `
+                <strong>${note.text}</strong>
+                <small>${note.time}</small>
+                <div class="actions">
+                    <span onclick="editNote(${index})">✏ Edit</span>
+                    <span onclick="deleteNote(${index})">❌ Delete</span>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+    });
+}
+
+function addNote() {
+    const input = document.getElementById("noteInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const notes = JSON.parse(localStorage.getItem("notes")) || [];
+    notes.push({ text: text, time: getTime() });
+
+    localStorage.setItem("notes", JSON.stringify(notes));
+    input.value = "";
+    loadNotes();
+}
+
+function deleteNote(index) {
+    const notes = JSON.parse(localStorage.getItem("notes")) || [];
+    notes.splice(index, 1);
+    localStorage.setItem("notes", JSON.stringify(notes));
+    loadNotes();
+}
+
+function editNote(index) {
+    const notes = JSON.parse(localStorage.getItem("notes")) || [];
+    const newText = prompt("Edit your note:", notes[index].text);
+    if (newText !== null) {
+        notes[index].text = newText;
+        notes[index].time = getTime();
+        localStorage.setItem("notes", JSON.stringify(notes));
+        loadNotes();
+    }
+}
+
+function toggleMode() {
+    document.body.classList.toggle("dark");
+}
+
+loadNotes();
+
+</script>
+
+</body>
+</html>
